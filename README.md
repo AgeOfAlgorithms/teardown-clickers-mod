@@ -7,11 +7,12 @@ On the Steam Workshop: [Clickers](https://steamcommunity.com/sharedfiles/filedet
 The clicker from Humans vs Clickers, now hunting on its own on any map. Tall, eyeless and blind, a clicker finds you only by what it hears. Footsteps, gunshots, breaking glass, an engine, your voice over Proximity Comms: it turns, it comes, and it lashes out at the spot with claws that tear through walls.
 
 ## How to survive one
-- **Crouch and stay still** and a clicker can pass right by you. Walking makes noise within about 10 m, running about 18 m.
+- **Crouch and stay still** and a clicker will not strike you, unless it walks right into you. Walking makes noise within about 10 m, running about 18 m.
 - Anything loud carries much further: a gunshot or an explosion is heard well over 50 m away.
 - When it reaches the sound it **strikes at the spot**, then stands and listens. Hold your breath.
 - Each hit takes half your health.
 - It hears what you say over [Proximity Comms](https://steamcommunity.com/sharedfiles/filedetails/?id=3812301496) too.
+- **Heartbeats**: a clicker that has stood still for 7 seconds senses roughly where the nearest living thing within 30 m is and comes to listen there. It never strikes on a heartbeat alone, so still and quiet keeps you alive, but not hidden.
 
 ## How it moves
 - It finds its way round walls and buildings and in through doorways.
