@@ -1,8 +1,8 @@
-# AI Clickers - blind hunters on any map
+# Clickers - blind hunters on any map
 
-![AI Clickers](preview.jpg)
+![Clickers](preview.jpg)
 
-On the Steam Workshop: [AI Clickers](https://steamcommunity.com/sharedfiles/filedetails/?id=3855264071)
+On the Steam Workshop: [Clickers](https://steamcommunity.com/sharedfiles/filedetails/?id=3855264071)
 
 The clicker from Humans vs Clickers, now hunting on its own on any map. Tall, eyeless and blind, a clicker finds you only by what it hears. Footsteps, gunshots, breaking glass, an engine, your voice over Proximity Comms: it turns, it comes, and it lashes out at the spot with claws that tear through walls.
 

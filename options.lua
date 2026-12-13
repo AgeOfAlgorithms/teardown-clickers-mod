@@ -1,11 +1,11 @@
--- AI Clickers options (Mod Manager): how many roam each map, the gold a killed one leaves.
+-- Clickers options (Mod Manager): how many roam each map, the gold a killed one leaves.
 
 function draw()
 	local n = HasKey("savegame.mod.roam") and GetInt("savegame.mod.roam") or 1
 	UiTranslate(UiCenter(), 260)
 	UiAlign("center middle")
 	UiFont("bold.ttf", 48)
-	UiText("AI Clickers")
+	UiText("Clickers")
 	UiTranslate(0, 80)
 	UiFont("regular.ttf", 28)
 	UiText("Clickers roaming each map (0: only the ones you place)")

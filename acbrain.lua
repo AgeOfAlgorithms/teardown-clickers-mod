@@ -31,6 +31,10 @@ AC_STRIKE_AT = 4.6                                            -- m: a sound this
 AC_FRESH = 2.0                                                -- s a sound stays fresh enough to strike at
 AC_FORGET_HUNT, AC_FORGET_LOOK = 7, 14                        -- s it keeps going to a sound when hunting / investigating
 AC_FORGET_LEVEL = 20                                          -- s for a sound on another level (its way there is longer)
+-- heartbeats (the user, 2026-12-13: "after not moving around much for 7 seconds, clicker should be able to sense the
+-- general location of the closest prey, similar to how clickers can sense heartbeats in humans vs clickers")
+AC_BEAT_STILL, AC_BEAT_DRIFT, AC_BEAT_RANGE = 7, 1.5, 30      -- s barely moving (within m of where it began), m it senses
+AC_BEAT_ERR, AC_BEAT_ERR_PER = 2, 0.15                        -- m off the prey: the general place, never the spot
 AC_HUNT_SCORE = 2.2                                           -- a sound this strong (or heard twice) makes it hunt
 AC_HEAR_PER_VOL, AC_HEAR_MAX = 60, 150                        -- m a world sound of volume 1 carries, and the most
 AC_STEP_WALK, AC_STEP_RUN = 10, 18                            -- m players' footsteps are heard (crouched: not at all)
@@ -415,6 +419,35 @@ local function sense(s, noises, t)
 	if bestScore >= AC_HUNT_SCORE or again then setState(s, "hunt") else setState(s, "investigate") end
 end
 
+----- heartbeats: barely moved for AC_BEAT_STILL s and nothing fresh heard - it senses where the nearest prey roughly is
+----- (2-6.5 m off, more the further away) and goes to look; a place it can't strike at, only listen at
+
+local function heartbeat(s, t)
+	if s.air or s.climb or s.lad or s.hang then s.stillAt = nil; return end
+	if not s.stillAt or flatDist(s.pos, s.stillAt) > AC_BEAT_DRIFT or math.abs(s.pos[2] - s.stillAt[2]) > 1.0 then
+		s.stillAt, s.stillT = VecCopy(s.pos), t
+		return
+	end
+	if t - s.stillT < AC_BEAT_STILL then return end
+	s.stillT = t                                                       -- (the next one after another AC_BEAT_STILL s)
+	if s.heard and t - s.heard.t < 4 and not s.heard.beat then return end
+	local best, bd = nil, AC_BEAT_RANGE
+	for _, q in ipairs(ACPrey.all()) do
+		local d = dist(ACPrey.feet(q), s.pos)
+		if d < bd then best, bd = q, d end
+	end
+	if not best then return end
+	local f = ACPrey.feet(best)
+	-- (on its own side of them, within 60 degrees: a place behind them took its path right through a still player in the
+	-- mock, and the touch got them struck)
+	local a = math.atan2(s.pos[1] - f[1], s.pos[3] - f[3]) + rnd(-1, 1) * math.pi / 3
+	local r = AC_BEAT_ERR + AC_BEAT_ERR_PER * bd * rnd(0.5, 1)
+	local at = Vec(f[1] + math.sin(a) * r, f[2] + 0.2, f[3] + math.cos(a) * r)
+	s.heard = {pos = at, t = t, who = nil, score = 1, beat = true}
+	s.beats = (s.beats or 0) + 1
+	if s.state ~= "hunt" then setState(s, "investigate") end
+end
+
 ----- deciding
 
 local function think(s, t)
@@ -568,7 +601,7 @@ end
 local function canStrike(s, t)
 	if s.act or t < s.nextSwipe or s.air then return false end
 	local h = s.heard
-	if h and t - h.t < AC_FRESH and (s.state == "hunt" or s.state == "investigate") then
+	if h and not h.beat and t - h.t < AC_FRESH and (s.state == "hunt" or s.state == "investigate") then
 		local d = flatDist(h.pos, s.pos)
 		local g = h.ground or h.pos                                     -- (the floor under it: a voice is up in the air)
 		local up = g[2] - s.pos[2]
@@ -1377,7 +1410,7 @@ function Clicker.serverTick(dt)
 		senseT = t
 		local noises = gatherNoises()
 		for _, s in ipairs(list) do
-			if s.alive then sense(s, noises, t); think(s, t) end
+			if s.alive then sense(s, noises, t); heartbeat(s, t); think(s, t) end
 		end
 	end
 	for i = #list, 1, -1 do

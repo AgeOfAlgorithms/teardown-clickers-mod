@@ -1,5 +1,5 @@
 #version 2
--- AI Clickers: a global enemy mod (aiclicker/PROJECT.md). The blind clicker of Humans vs Clickers as an AI creature
+-- Clickers: a global enemy mod (aiclicker/PROJECT.md). The blind clicker of Humans vs Clickers as an AI creature
 -- that hunts players, villagers and soldiers by sound alone. Modules (global tables): ACNav (navigation over floors),
 -- ACPrey (players + the Villagers mod's villagers and soldiers), Clicker (the brains, server), ClickerView (drawing
 -- and sound, every machine). monster_rig.lua / monster_anim.lua and the parts are copied from Humans vs Clickers

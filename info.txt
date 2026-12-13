@@ -1,4 +1,4 @@
-name = AI Clickers
+name = Clickers
 author = AgeOfAlgorithms
 description = The clickers of Humans vs Clickers, now hunting on any map on their own. Tall, eyeless and blind, a clicker finds you only by what it hears: footsteps, gunshots, breaking things, your voice over Proximity Comms. It walks to the sound - round walls, up ledges, up ladders - lashes out at the spot with claws that tear through walls, then stands still and listens. Crouch, keep quiet, and it can pass right by you. With AI Villagers or AI Squad running, the villagers fear and flee them and the soldiers fight them, and the clickers hunt them by their noise too. Set how many roam each map in Options; the host can place more from the spawn menu (Creatures > Clicker).
 tags = Gameplay
