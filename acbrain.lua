@@ -1336,7 +1336,10 @@ local function spawnMenu(t)
 				local _, mask = GetShapeCollisionFilter(sh)
 				if (mask or 0) ~= 0 then preview = false end
 			end
-			if not preview then markT0[b] = t end
+			if not preview then
+				markT0[b] = t
+				SetTag(b, "account")                                -- (taken on: prefab/spawner.lua says nothing)
+			end
 		end
 		local t0 = markT0[b]
 		if t0 then

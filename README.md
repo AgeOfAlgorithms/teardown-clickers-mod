@@ -33,7 +33,7 @@ The clicker from Humans vs Clickers, now hunting on its own on any map. Tall, ey
 
 ## Settings
 - **Options**: how many clickers roam each map (0 to 4, default 1) and the gold one leaves.
-- The host can place more from the spawn menu: **Creatures > Clicker**. The marker counts down 5 seconds, then the clicker stands up.
+- The host can place more from the spawn menu: **Creatures > Clicker**. The marker counts down 5 seconds, then the clicker stands up. If the cube just lies there, the mod is not enabled: turn it on under **Global mods** (in multiplayer the host does) and start the map again.
 
 ## Multiplayer
 The host runs the clickers; everyone sees and hears them. Multiplayer has not been tested much yet, so please report anything odd on the Discord.
