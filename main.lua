@@ -8,6 +8,7 @@
 #include "monster_rig.lua"
 #include "monster_anim.lua"
 #include "acnav.lua"
+#include "lhlink.lua"
 #include "acprey.lua"
 #include "acbrain.lua"
 #include "acview.lua"

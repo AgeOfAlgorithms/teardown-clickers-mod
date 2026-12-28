@@ -55,6 +55,7 @@ AC_TOOLS = {
 }
 AC_TOOL_DEFAULT = 80                                          -- any other tool fired (weapon mods name their own)
 -- (other mods' own sounds need nothing from them: PlaySound registers a sound for GetLastSound unless told not to)
+AC_LH_BLOW = 14                                               -- damage of a blow by one of the Living Humans mod's people
 AC_VIL_REACH = 25                                             -- m a villager's or soldier's noise 1 carries (noise x this)
 AC_BUMP = 2.2                                                 -- m: closer than this it feels them
 AC_SELF = 3                                                   -- m: world sounds this close to a clicker are its own
@@ -208,6 +209,9 @@ local function newClicker(pos, yaw)
 		path = nil, planning = false, planGoal = nil, planT = 0, replan = false, stuckT = now(), stuckD = 1e9, stuckN = 0,
 		ev = {hiss = 0, hurt = 0, die = 0}, deadT = 0, hurtT = -100, wanderGoal = nil, wanderT = 0}
 	nextId = nextId + 1
+	-- (on the list before its boxes are made: rebuildHits goes through the list. Listed after, its boxes were nobody's and
+	-- no bullet hurt it until another clicker came or died - since 1.0; in game, 2026-12-27)
+	list[#list + 1] = s
 	boxesSpawn(s)
 	boxesMove(s)
 	return s
@@ -572,7 +576,7 @@ local function swipeLand(s)
 		end
 	end
 	if best then
-		ACPrey.hurt(best, AC_HIT, s.pos, 6)
+		ACPrey.hurt(best, AC_HIT, s.pos, 6, "clicker_" .. s.id)
 		s.lastHitT = now()
 		return
 	end
@@ -1195,7 +1199,7 @@ local function takeHits(dt)
 		for n = math.max(seen + 1, last - 15), last do
 			local k = prefix .. "." .. (n % 16) .. "."
 			local id = tonumber(string.match(GetString(k .. "thing"), "^ac(%d+)$") or "")
-			if id then
+			if id and not GetBool(k .. "handled") then              -- (handled: the squad put it in aiclicker.damage too)
 				for _, s in ipairs(list) do
 					if s.alive and s.id == id then
 						local x, y, z = GetFloat(k .. "fx"), GetFloat(k .. "fy"), GetFloat(k .. "fz")
@@ -1243,6 +1247,30 @@ local function villagersTick()
 		if not live[id] then SetBool("villagers.thing.ac" .. id .. ".gone", true); vlThings[id] = nil end
 	end
 	for id in pairs(live) do vlThings[id] = true end
+end
+
+-- the Living Humans mod (lhlink.lua): its people see the clickers and fear them; what they swing at one hurts it
+local function livingHumansTick()
+	local out = {}
+	for _, s in ipairs(list) do
+		if s.alive then
+			out[#out + 1] = {uid = "clicker_" .. s.id, pos = torsoPos(s), size = 3.4, body = s.boxes[1] and s.boxes[1].body,
+				status = s.state, threat = s.state == "hunt" and 1 or 0.85}
+		end
+	end
+	LHLink.publish("clicker", out)
+	LHLink.swings(function()
+		local pts = {}
+		for _, s in ipairs(list) do
+			if s.alive then
+				for _, hb in ipairs(AC_HIT_BOXES) do pts[#pts + 1] = {pos = boxPos(s, hb), r = math.max(hb.size[1], hb.size[3]) * 0.05 + 0.15, ref = s} end
+			end
+		end
+		return pts
+	end, function(s, p, by)
+		local h = LHLink.get(by)
+		damage(s, AC_LH_BLOW, h and h.feet or p)
+	end)
 end
 
 -- "id x y z r head;" per hit box, for mods whose bullets are their own ray tests (the AI Squad)
@@ -1314,7 +1342,7 @@ local function spawnTick(t)
 		if t >= respawnAt[i] and aliveCount() < AC_MAX then
 			local p = spawnSpot()
 			if p then
-				list[#list + 1] = newClicker(p)
+				newClicker(p)
 				table.remove(respawnAt, i)
 			else
 				respawnAt[i] = t + 5
@@ -1354,7 +1382,6 @@ local function spawnMenu(t)
 					if #ps > 0 then yaw = yawTo(VecSub(GetPlayerTransform(ps[1]).pos, p)) end
 					local s = newClicker(floorAt(p, 1, 3) or p, yaw)
 					s.roaming = false                                   -- (placed by hand: it doesn't come back)
-					list[#list + 1] = s
 				end
 			else
 				out[#out + 1] = {p[1], p[2], p[3], left}
@@ -1426,6 +1453,7 @@ function Clicker.serverTick(dt)
 		end
 	end
 	publishHitpoints()
+	livingHumansTick()
 	if t - vlT >= 0.5 then vlT = t; villagersTick() end
 	if t - maskT > 0.25 then                                        -- players walk through its boxes and its drawn parts
 		maskT = t
@@ -1448,4 +1476,4 @@ end
 
 -- (tests) the clickers' own states
 function Clicker.list() return list end
-function Clicker.spawnAt(p, yaw) local s = newClicker(p, yaw); list[#list + 1] = s; return s end
+function Clicker.spawnAt(p, yaw) return newClicker(p, yaw) end

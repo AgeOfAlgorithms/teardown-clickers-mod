@@ -29,7 +29,8 @@ The clicker from Humans vs Clickers, now hunting on its own on any map. Tall, ey
 
 ## With other mods
 - [AI Villagers](https://steamcommunity.com/sharedfiles/filedetails/?id=3840579200): villagers fear clickers and run from them, and the clickers hunt them by their noise.
-- [AI Squad](https://steamcommunity.com/sharedfiles/filedetails/?id=3849008457): soldiers see a clicker as a threat and open fire.
+- [AI Squad](https://steamcommunity.com/sharedfiles/filedetails/?id=3849008457): soldiers see a clicker as a threat and open fire, and it hunts them by the noise that makes.
+- [Living Humans](https://steamcommunity.com/sharedfiles/filedetails/?id=3823255433) by Noobmaster69: its people see a clicker, scream and run, and a clicker hunts them by their steps, screams and shots. Their bullets and blows hurt it.
 
 ## Settings
 - **Options**: how many clickers roam each map (0 to 4, default 1) and the gold one leaves.
